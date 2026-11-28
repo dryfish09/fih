@@ -1,7 +1,12 @@
-# DryFish's Console Utilities library
+# DryFish's Console Utilities library (aka fih)
 
-CUtils (Console Utilities) is a **simple, easy-to-use** console utilities library for command-line app programming.
+## What's fih
 
+fih is a **simple, easy-to-use** console utilities library for command-line app programming.
+
+fih (from fish, from dryfish – its author), also a meme.
+
+I make this because I'm lazy to rewrite something that should be in a function.
 ## Requirements
 
 C++17+ (for future updates), C++ projects. All dependencies are included in this library — you just need to add it to your project, then use it.
