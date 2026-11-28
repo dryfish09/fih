@@ -1,9 +1,8 @@
 // cutils.hpp - simple console utils for command-line app programming
 // usage: #include "cutils.hpp"
 // NOTE: THIS LIB IS IN DEVELOPMENT, you know...
-// for new compilers like msvc, gcc, clang, etc
-#pragma once 
-// for old compilers, it (maybe) will ignores #pragma once
+
+// I want pure C++, 100% portable
 #ifndef CUTILS_HPP_INCLUDED
 #define CUTILS_HPP_INCLUDED
 // for colorful terminal stuff
