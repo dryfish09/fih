@@ -131,7 +131,7 @@ inline void log(logType typ, std::string_view text) {
 }
 /*
     quit(int code) will flushs stdout, stderr then call std::exit(code)
-    [[noreturn]] helps we prevent warnings, logic bugs, etc.
+    [[noreturn]] helps us prevent warnings, logic bugs, etc.
 */
 [[noreturn]] inline void quit(int code) {
     std::cout.flush();
@@ -139,7 +139,7 @@ inline void log(logType typ, std::string_view text) {
     std::exit(code);
 }
 // ask()
-// usage: std::string name = ask("What's ur name);
+// usage: std::string name = ask("What's ur name");
 inline std::string ask(std::string_view question) {
     std::cout << rang::fg::green << question << rang::style::reset << '\n';
     std::string answer;
@@ -202,7 +202,7 @@ inline void resetAll() {
 }
 /*
     delayFor* (millisec & sec)
-    although <0 just ok but i don't want it lol
+    although < 0 just ok but i don't want it lol
 */
 inline void delayForMillisec(int ms) {
     if (ms >= 0) {
