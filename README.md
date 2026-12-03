@@ -17,11 +17,11 @@ C++17+ (for future updates), C++ projects. All dependencies are included in this
 
 1. Clone this repository:
 ```bash
-git clone git@github.com:dryfish09/cutils
+git clone git@github.com:dryfish09/fih.git
 ```
 Or
 ```bash
-git clone https://github.com/dryfish09/cutils.git
+git clone https://github.com/dryfish09/fih.git
 ```
 
 2. Copy its source code to your project
@@ -73,7 +73,8 @@ Contribute to this project.
 
 ## Roadmap:
 
-- [ ] Basic console QoL
+- [x] Basic console QoL
+- [ ] Upload to vcpkg, Conan
 - [ ] File I/O wrapper
 - [ ] JSON
 - [ ] Coroutines
@@ -89,7 +90,7 @@ This library uses `rang` — a simple, lightweight console color library, licens
 
 I also use Catch2 for testing, thanks Catch2 team!
 
-Thanks C++ for a good language and awesome `std` library, thanks library authors very much, thank you for visiting!
+Thanks C++ for a good language and awesome standard library, thanks library authors very much, thank you for visiting!
 
 *Made with :fish: by @dryfish09, Thanks for visiting!*
 
