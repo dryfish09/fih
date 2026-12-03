@@ -2,7 +2,7 @@
 // usage: #include "cutils.hpp"
 // NOTE: THIS LIB IS IN DEVELOPMENT, you know...
 
-// I want pure C++, 100% portable
+// Pure C++, 100% portable
 #ifndef CUTILS_HPP_INCLUDED
 #define CUTILS_HPP_INCLUDED
 // for colorful terminal stuff
@@ -19,6 +19,16 @@
 #include <cstring>
 #include <ios>
 #include <limits>
+// windows.h stuff, win10 suck
+#if defined(_WIN32)
+  #ifndef NOMINMAX
+    #define NOMINMAX
+  #endif
+  #ifndef _WIN32_WINNT
+    #define _WIN32_WINNT 0x0600
+  #endif
+  #include <windows.h>
+#endif
 // namespace to prevent conflict with your code 
 namespace fih {
 // log type enum
@@ -215,20 +225,27 @@ inline void delayForSec(int sec) {
 */
 inline void printAnim(std::string_view msg, int mspc) {
     for (char c : msg) {
-        if(mspc <= 0) {
-            std::cout << c << std::flush;
-        } else {
-        std::cout << c << std::flush; 
-        delayForMillisec(mspc);
+        std::cout << c << std::flush;
+        if (mspc > 0) {
+            delayForMillisec(mspc);
         }
     }
     std::cout << '\n';
 }
+inline void enableANSI() {
+#if defined(_WIN32)
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD dwMode = 0;
+    GetConsoleMode(hOut, &dwMode);
+    dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+    SetConsoleMode(hOut, dwMode);
+#endif
+}
 // need test: ANSI maybe works incorrectly on old devices
 inline void clearConsole() {
-    std::cout << "\033[2J\033[1;1H";
+    enableANSI();
+    std::cout << "\033[2J\033[1;1H" << std::flush;
 }
-// need test: AI-geberated stuff
 inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
     std::time_t now = std::time(nullptr);
     std::tm tm_buf{};
@@ -246,8 +263,8 @@ inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
 inline void resetFg() {
     std::cout << rang::fg::reset;
 }
-inline void setStyle(style style) {
-    switch (style) {
+inline void setStyle(style s) {
+    switch (s) {
         case Bold:
         std::cout << rang::style::bold;
         break;
