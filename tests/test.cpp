@@ -12,7 +12,10 @@ struct CoutCapture {
     std::streambuf* old;
     CoutCapture() : old(std::cout.rdbuf(oss.rdbuf())) {}
     ~CoutCapture() { std::cout.rdbuf(old); }
-    std::string str() const { return oss.str(); }
+    std::string str() {
+        std::cout.flush();   // ensure buffered output reaches oss
+        return oss.str();
+    }
 };
 
 struct CerrCapture {
@@ -20,7 +23,10 @@ struct CerrCapture {
     std::streambuf* old;
     CerrCapture() : old(std::cerr.rdbuf(oss.rdbuf())) {}
     ~CerrCapture() { std::cerr.rdbuf(old); }
-    std::string str() const { return oss.str(); }
+    std::string str() {
+        std::cerr.flush();   // ensure buffered output reaches oss
+        return oss.str();
+    }
 };
 
 struct CinRedirect {
@@ -76,14 +82,22 @@ TEST_CASE("log output ends with a newline", "[log]") {
 }
 
 // ---------- delay ----------
-TEST_CASE("delayForMillisec throws on ms <= 0", "[delay]") {
-    REQUIRE_THROWS_AS(delayForMillisec(-9),  std::invalid_argument);
+TEST_CASE("delayForMillisec throws on negative ms", "[delay]") {
+    REQUIRE_THROWS_AS(delayForMillisec(-9), std::invalid_argument);
     REQUIRE_THROWS_AS(delayForMillisec(-1), std::invalid_argument);
 }
 
-TEST_CASE("delayForSec throws on sec <= 0", "[delay]") {
-    REQUIRE_THROWS_AS(delayForSec(-9),  std::invalid_argument);
+TEST_CASE("delayForSec throws on negative sec", "[delay]") {
+    REQUIRE_THROWS_AS(delayForSec(-9), std::invalid_argument);
     REQUIRE_THROWS_AS(delayForSec(-5), std::invalid_argument);
+}
+
+TEST_CASE("delayForMillisec accepts zero", "[delay]") {
+    REQUIRE_NOTHROW(delayForMillisec(0));
+}
+
+TEST_CASE("delayForSec accepts zero", "[delay]") {
+    REQUIRE_NOTHROW(delayForSec(0));
 }
 
 TEST_CASE("delayForMillisec does not throw when ms > 0", "[delay]") {
@@ -179,8 +193,14 @@ TEST_CASE("ask returns the user's input", "[ask]") {
     REQUIRE(ask("Name?") == "Alice");
 }
 
-TEST_CASE("ask returns empty string on empty input", "[ask]") {
+TEST_CASE("ask returns empty string on blank line", "[ask]") {
     CinRedirect input("\n");
+    CoutCapture output;
+    REQUIRE(ask("Name?") == "");
+}
+
+TEST_CASE("ask returns empty string on EOF", "[ask]") {
+    CinRedirect input("");   // empty stream -> getline fails
     CoutCapture output;
     REQUIRE(ask("Name?") == "");
 }
@@ -213,6 +233,12 @@ TEST_CASE("printAnim with zero delay prints instantly and ends with newline", "[
     REQUIRE(cap.str() == "abc\n");
 }
 
+TEST_CASE("printAnim with negative delay prints without sleeping", "[anim]") {
+    CoutCapture cap;
+    printAnim("abc", -1);
+    REQUIRE(cap.str() == "abc\n");
+}
+
 TEST_CASE("printAnim preserves message content", "[anim]") {
     CoutCapture cap;
     printAnim("hello", 0);
@@ -224,9 +250,11 @@ TEST_CASE("printAnim with empty message prints only a newline", "[anim]") {
     printAnim("", 0);
     REQUIRE(cap.str() == "\n");
 }
+
+// ---------- time ----------
 TEST_CASE("getCurrentTime returns non-empty string", "[time]") {
     auto s = getCurrentTime();
-    REQUIRE(s.size() >= 19);  
+    REQUIRE(s.size() >= 19);
 }
 
 TEST_CASE("getCurrentTime prints when streamed", "[time]") {
@@ -234,9 +262,16 @@ TEST_CASE("getCurrentTime prints when streamed", "[time]") {
     std::cout << getCurrentTime();
     REQUIRE_FALSE(cap.str().empty());
 }
-TEST_CASE("something work", "[fg&style]") {
+
+// ---------- fg & style ----------
+TEST_CASE("setFg/resetFg and setStyle/resetStyle do not crash", "[color][style]") {
+    ForceColor fc;
+    CoutCapture cap;
     setFg(Red);
     resetFg();
     setStyle(Bold);
     resetStyle();
+#if HAS_ANSI_ESCAPES
+    REQUIRE(cap.str().find("\033[") != std::string::npos);
+#endif
 }
