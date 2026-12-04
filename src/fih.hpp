@@ -1,5 +1,5 @@
 // cutils.hpp - simple console utils for command-line app programming
-// usage: #include "cutils.hpp"
+// usage: #include "fih.hpp"
 // NOTE: THIS LIB IS IN DEVELOPMENT, you know...
 
 // Pure C++, 100% portable
