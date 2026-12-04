@@ -3,8 +3,8 @@
 // NOTE: THIS LIB IS IN DEVELOPMENT, you know...
 
 // Pure C++, 100% portable
-#ifndef CUTILS_HPP_INCLUDED
-#define CUTILS_HPP_INCLUDED
+#ifndef FIH_HPP_INCLUDED
+#define FIH_HPP_INCLUDED
 // for colorful terminal stuff
 #include "./libs/rang.hpp"
 // c++ std stuff
@@ -298,4 +298,4 @@ inline void resetStyle() {
     std::cout << rang::style::reset;
 }
 } // namespace fih
-#endif // CUTILS_HPP_INCLUDED
+#endif // FIH_HPP_INCLUDED
