@@ -1,47 +1,46 @@
-
-# fih API Reference
+# `fih` API Reference
 
 > **Note:** This library is in development. APIs may change.
 
-**Header:** `#include "fih.hpp"`
-**Namespace:** `fih`
-**Standard:** C++17+
-**Platform:** Pure C++, 100% portable (Windows ANSI enabled automatically)
+* **Header:** `#include "fih.hpp"`
+* **Namespace:** `fih`
+* **Standard:** C++17+
+* **Platform:** Pure C++, 100% portable (Windows ANSI enabled automatically)
 
 ---
 
 ## Table of Contents
 
-- [Enums](#enums)
-  - [`logType`](#logtype)
-  - [`color`](#color)
-  - [`style`](#style)
-- [Logging](#logging)
-  - [`log`](#log)
-- [Program Control](#program-control)
-  - [`quit`](#quit)
-- [Input](#input)
-  - [`ask`](#ask)
-- [Color Output](#color-output)
-  - [`printc`](#printc)
-  - [`printcl`](#printcl)
-  - [`setFg`](#setfg)
-  - [`resetFg`](#resetfg)
-  - [`setBg`](#setbg)
-  - [`resetBg`](#resetbg)
-  - [`setStyle`](#setstyle)
-  - [`resetStyle`](#resetstyle)
-  - [`resetAll`](#resetall)
-- [Timing](#timing)
-  - [`delayForMillisec`](#delayformillisec)
-  - [`delayForSec`](#delayforsec)
-  - [`printAnim`](#printanim)
-- [Console Control](#console-control)
-  - [`clearConsole`](#clearconsole)
-  - [`enableANSI`](#enableansi)
-- [Time](#time)
-  - [`getCurrentTime`](#getcurrenttime)
-- [Notes](#notes)
+* [Enums](#enums)
+  * [`logType`](#logtype)
+  * [`color`](#color)
+  * [`style`](#style)
+* [Logging](#logging)
+  * [`log`](#log)
+* [Program Control](#program-control)
+  * [`quit`](#quit)
+* [Input](#input)
+  * [`ask`](#ask)
+* [Color Output](#color-output)
+  * [`printc`](#printc)
+  * [`printcl`](#printcl)
+  * [`setFg`](#setfg)
+  * [`resetFg`](#resetfg)
+  * [`setBg`](#setbg)
+  * [`resetBg`](#resetbg)
+  * [`setStyle`](#setstyle)
+  * [`resetStyle`](#resetstyle)
+  * [`resetAll`](#resetall)
+* [Timing](#timing)
+  * [`delayForMillisec`](#delayformillisec)
+  * [`delayForSec`](#delayforsec)
+  * [`printAnim`](#printanim)
+* [Console Control](#console-control)
+  * [`clearConsole`](#clearconsole)
+  * [`enableANSI`](#enableansi)
+* [Time](#time)
+  * [`getCurrentTime`](#getcurrenttime)
+* [Notes](#notes)
 
 ---
 
@@ -61,12 +60,13 @@ enum logType {
 };
 ```
 
-Value Output stream Color
-Info stdout Cyan
-Debug stdout Gray
-Warn stdout Yellow
-Error stderr Red
-Fatal stderr Red
+| Value | Output Stream | Color |
+| :--- | :--- | :--- |
+| `Info` | `stdout` | Cyan |
+| `Debug` | `stdout` | Gray |
+| `Warn` | `stdout` | Yellow |
+| `Error` | `stderr` | Red |
+| `Fatal` | `stderr` | Red |
 
 ---
 
@@ -87,11 +87,11 @@ enum color {
 };
 ```
 
-Used by printc, printcl, setFg, setBg.
+Used by `printc`, `printcl`, `setFg`, and `setBg`.
 
 ---
 
-style
+### `style`
 
 Terminal text styles.
 
@@ -109,24 +109,24 @@ enum style {
 };
 ```
 
-Used by setStyle.
+Used by `setStyle`.
 
 ---
 
-Logging
+## Logging
 
-log
+### `log`
 
 ```cpp
 void log(logType typ, std::string_view text);
 ```
 
-Prints a formatted log message: [TYPE: text].
+Prints a formatted log message: `[TYPE: text]`.
 
-· Info, Debug, Warn → stdout
-· Error, Fatal → stderr
+* `Info`, `Debug`, `Warn` → `stdout`
+* `Error`, `Fatal` → `stderr`
 
-Example:
+**Example:**
 
 ```cpp
 fih::log(fih::Info, "Initializing");
@@ -136,21 +136,19 @@ fih::log(fih::Error, "Failed to open file");
 
 ---
 
-Program Control
+## Program Control
 
-quit
+### `quit`
 
 ```cpp
 [[noreturn]] void quit(int code);
 ```
 
-Flushes stdout and stderr, then calls std::exit(code).
+Flushes `stdout` and `stderr`, then calls `std::exit(code)`.
 
-⚠️ Warning: Destructors of local (automatic storage) objects are not run.
-Destructors of static/global objects are run, and std::atexit handlers are called.
-If your cleanup relies on RAII, prefer returning from main() instead of calling quit().
+> **Warning:** Destructors of local (automatic storage) objects are not run. Destructors of static/global objects are run, and `std::atexit` handlers are called. If your cleanup relies on RAII, prefer returning from `main()` instead of calling `quit()`.
 
-Example:
+**Example:**
 
 ```cpp
 fih::quit(0);
@@ -159,20 +157,20 @@ fih::quit(1); // error exit
 
 ---
 
-Input
+## Input
 
-ask
+### `ask`
 
 ```cpp
 std::string ask(std::string_view question);
 ```
 
-Prints question (green) and reads one line from stdin.
+Prints `question` (green) and reads one line from `stdin`.
 
-· Returns the user's input without trailing newline.
-· Returns "" on input failure (EOF).
+* Returns the user's input without trailing newline.
+* Returns `""` on input failure (EOF).
 
-Example:
+**Example:**
 
 ```cpp
 std::string name = fih::ask("What's your name?");
@@ -180,17 +178,17 @@ std::string name = fih::ask("What's your name?");
 
 ---
 
-Color Output
+## Color Output
 
-printc
+### `printc`
 
 ```cpp
 void printc(std::string_view msg, color col);
 ```
 
-Prints msg in the given foreground color, then resets color.
+Prints `msg` in the given foreground color, then resets color.
 
-Example:
+**Example:**
 
 ```cpp
 fih::printc("Hello", fih::Red);
@@ -198,15 +196,15 @@ fih::printc("Hello", fih::Red);
 
 ---
 
-printcl
+### `printcl`
 
 ```cpp
 void printcl(std::string_view msg, color col);
 ```
 
-Same as printc, but appends a newline.
+Same as `printc`, but appends a newline.
 
-Example:
+**Example:**
 
 ```cpp
 fih::printcl("Hello", fih::Red);
@@ -214,17 +212,17 @@ fih::printcl("Hello", fih::Red);
 
 ---
 
-setFg
+### `setFg`
 
 ```cpp
 void setFg(color col);
 ```
 
-Sets the foreground color persistently (until resetFg or resetAll).
+Sets the foreground color persistently (until `resetFg` or `resetAll`).
 
 ---
 
-resetFg
+### `resetFg`
 
 ```cpp
 void resetFg();
@@ -234,7 +232,7 @@ Resets foreground color to default.
 
 ---
 
-setBg
+### `setBg`
 
 ```cpp
 void setBg(color col);
@@ -242,7 +240,7 @@ void setBg(color col);
 
 Sets the background color persistently.
 
-Example:
+**Example:**
 
 ```cpp
 fih::setBg(fih::Blue);
@@ -252,7 +250,7 @@ fih::resetBg();
 
 ---
 
-resetBg
+### `resetBg`
 
 ```cpp
 void resetBg();
@@ -262,7 +260,7 @@ Resets background color to default.
 
 ---
 
-setStyle
+### `setStyle`
 
 ```cpp
 void setStyle(style s);
@@ -270,9 +268,9 @@ void setStyle(style s);
 
 Sets a text style (bold, italic, underline, etc.).
 
-⚠️ May not work correctly on old terminals/devices.
+> **Warning:** May not work correctly on old terminals/devices.
 
-Example:
+**Example:**
 
 ```cpp
 fih::setStyle(fih::Bold);
@@ -282,7 +280,7 @@ fih::resetStyle();
 
 ---
 
-resetStyle
+### `resetStyle`
 
 ```cpp
 void resetStyle();
@@ -292,7 +290,7 @@ Resets text style to default.
 
 ---
 
-resetAll
+### `resetAll`
 
 ```cpp
 void resetAll();
@@ -302,44 +300,44 @@ Resets foreground, background, and style at once.
 
 ---
 
-Timing
+## Timing
 
-delayForMillisec
+### `delayForMillisec`
 
 ```cpp
 void delayForMillisec(int ms);
 ```
 
-Sleeps for ms milliseconds.
+Sleeps for `ms` milliseconds.
 
-· Throws std::invalid_argument if ms < 0.
+* Throws `std::invalid_argument` if `ms` is less than 0.
 
 ---
 
-delayForSec
+### `delayForSec`
 
 ```cpp
 void delayForSec(int sec);
 ```
 
-Sleeps for sec seconds.
+Sleeps for `sec` seconds.
 
-· Throws std::invalid_argument if sec < 0.
+* Throws `std::invalid_argument` if `sec` is less than 0.
 
 ---
 
-printAnim
+### `printAnim`
 
 ```cpp
 void printAnim(std::string_view msg, int mspc);
 ```
 
-Prints msg with a typing animation, pausing mspc milliseconds between characters.
+Prints `msg` with a typing animation, pausing `mspc` milliseconds between characters.
 
-· If mspc <= 0, prints instantly (no delay).
-· Appends a newline at the end.
+* If `mspc` is less than or equal to 0, prints instantly (no delay).
+* Appends a newline at the end.
 
-Example:
+**Example:**
 
 ```cpp
 fih::printAnim("Hello, world!", 50); // 50ms per char
@@ -347,9 +345,9 @@ fih::printAnim("Hello, world!", 50); // 50ms per char
 
 ---
 
-Console Control
+## Console Control
 
-clearConsole
+### `clearConsole`
 
 ```cpp
 void clearConsole();
@@ -357,13 +355,13 @@ void clearConsole();
 
 Clears the terminal screen and moves cursor to top-left.
 
-· Calls enableANSI first.
-· Uses ANSI escape sequence \033[2J\033[1;1H.
-· May not work on very old devices.
+* Calls `enableANSI` first.
+* Uses ANSI escape sequence `\033[2J\033[1;1H`.
+* May not work on very old devices.
 
 ---
 
-enableANSI
+### `enableANSI`
 
 ```cpp
 void enableANSI();
@@ -371,14 +369,14 @@ void enableANSI();
 
 Enables ANSI escape sequence processing on Windows 10+.
 
-· No-op on non-Windows platforms.
-· Called automatically by clearConsole.
+* No-op on non-Windows platforms.
+* Called automatically by `clearConsole`.
 
 ---
 
-Time
+## Time
 
-getCurrentTime
+### `getCurrentTime`
 
 ```cpp
 std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S");
@@ -386,10 +384,10 @@ std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S");
 
 Returns the current local time as a formatted string.
 
-· Uses std::strftime format specifiers.
-· Returns "" if formatting fails (e.g., buffer too small).
+* Uses `std::strftime` format specifiers.
+* Returns `""` if formatting fails (e.g., buffer too small).
 
-Example:
+**Example:**
 
 ```cpp
 std::cout << fih::getCurrentTime() << '\n';
@@ -401,28 +399,27 @@ std::cout << fih::getCurrentTime("%H:%M") << '\n';
 
 ---
 
-Notes
+## Notes
 
-Internal functions
+### Internal Functions
 
-Functions prefixed with _ (e.g. _enumToString, _setFg) are internal.
-Do not call them directly — they may change or be removed.
+Functions prefixed with `_` (e.g., `_enumToString`, `_setFg`) are internal. Do not call them directly — they may change or be removed.
 
-Portability
+### Portability
 
-· Requires C++17 or later.
-· On Windows, NOMINMAX and _WIN32_WINNT >= 0x0600 are defined automatically.
-· Color output relies on ANSI escape sequences (enabled on Windows via enableANSI).
+* Requires C++17 or later.
+* On Windows, `NOMINMAX` and `_WIN32_WINNT >= 0x0600` are defined automatically.
+* Color output relies on ANSI escape sequences (enabled on Windows via `enableANSI`).
 
-Thread safety
+### Thread Safety
 
-fih is not thread-safe — all output goes through std::cout / std::cerr without locking. Do not call from multiple threads simultaneously without external synchronization.
+`fih` is not thread-safe — all output goes through `std::cout` / `std::cerr` without locking. Do not call from multiple threads simultaneously without external synchronization.
 
-Dependencies
+### Dependencies
 
-· rang — console color library (Unlicense), bundled in libs/rang.hpp.
-· Catch2 — used only for tests.
+* `rang` — console color library (Unlicense), bundled in `libs/rang.hpp`.
+* `Catch2` — used only for tests.
 
-License
+### License
 
 MIT
