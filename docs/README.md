@@ -5,7 +5,7 @@
 * **Header:** `#include "fih.hpp"`
 * **Namespace:** `fih`
 * **Standard:** C++17+
-* **Platform:** Pure C++, 100% portable (Windows ANSI enabled automatically)
+* **Platform:** Linux/MacOS/Windows
 
 ---
 
