@@ -2,7 +2,7 @@
 // usage: #include "fih.hpp"
 // NOTE: THIS LIB IS IN DEVELOPMENT, you know...
 
-// Pure C++, 100% portable
+// Pure C++ with 3rd party library included, 100% portable
 #ifndef FIH_HPP_INCLUDED
 #define FIH_HPP_INCLUDED
 // for colorful terminal stuff
@@ -131,6 +131,7 @@ inline void log(logType typ, std::string_view text) {
 }
 /*
     quit(int code) will flushs stdout, stderr then call std::exit(code)
+    it WON'T call destructor, prefer return value or exit in main() instead
     [[noreturn]] helps us prevent warnings, logic bugs, etc.
 */
 [[noreturn]] inline void quit(int code) {
