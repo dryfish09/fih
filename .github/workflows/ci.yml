@@ -6,6 +6,8 @@ on:
     paths:
       - src/**
       - tests/**
+      - CMakeLists.txt
+      - .github/workflows/**
   pull_request:
   workflow_dispatch:
 
@@ -25,8 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Configure
-        run: cmake -S . -B build -DCONSOLEUTIL_BUILD_TESTS=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - name: Configure (with tests)
+        run: cmake -S . -B build -DFIH_BUILD_TESTS=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
 
       - name: Build
         run: cmake --build build --config Release --verbose
@@ -45,7 +47,14 @@ jobs:
         if: matrix.cxx != 'cl'
         run: |
           printf '%s\n' \
-            '#include "cutils.hpp"' \
+            '#include "fih.hpp"' \
             'int main() { return 0; }' \
             > check.cpp
           ${{ matrix.cxx }} -std=c++17 -Isrc -fsyntax-only check.cpp
+
+      # NEW: user chỉ dùng library, không build tests → phải pass
+      - name: Configure (library only, no tests)
+        run: cmake -S . -B build-lib -DFIH_BUILD_TESTS=OFF -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+
+      - name: Build (library only)
+        run: cmake --build build-lib --config Release
