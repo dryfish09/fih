@@ -73,13 +73,10 @@ Contribute to this project.
 
 ## Roadmap:
 
-- [x] Basic console QoL
-- [ ] Upload to vcpkg, Conan
-- [ ] File I/O wrapper
-- [ ] JSON
-- [ ] Coroutines
-- [ ] Kotlin/C# features/QoL (not GC)
-
+- [x] Basic console/CLI QoL
+- [ ] Advanced stuff (random, sorting, etc.)
+- [ ] Change to non header-only when codebase is bigger
+- [ ] More
 ### License
 
 This library is free to use, under the **MIT license**. View [License file](LICENSE) for more details.
