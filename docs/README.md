@@ -21,6 +21,7 @@
   * [`quit`](#quit)
 * [Input](#input)
   * [`ask`](#ask)
+  * [`clearInput`](#clearInput)
 * [Color Output](#color-output)
   * [`printc`](#printc)
   * [`printcl`](#printcl)
@@ -176,6 +177,20 @@ Prints `question` (green) and reads one line from `stdin`.
 std::string name = fih::ask("What's your name?");
 ```
 
+### `clearInput`
+```cpp
+void clearInput
+```
+
+Reset all input stuff (cache, etc.) by calling `cin.ignore` and `cin.clear`
+
+**Example:**
+```cpp
+std::string x;
+std::cin >> x;
+// then you want to clear it, call:
+fih::clearInput();
+```
 ---
 
 ## Color Output
