@@ -237,18 +237,19 @@ inline void printAnim(std::string_view msg, int mspc) {
     }
     std::cout << '\n';
 }
-inline void enableANSI() {
 #if defined(_WIN32)
+inline void enableANSI() {
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD dwMode = 0;
     GetConsoleMode(hOut, &dwMode);
     dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     SetConsoleMode(hOut, dwMode);
-#endif
 }
-// need test: ANSI maybe works incorrectly on old devices
+#endif
 inline void clearConsole() {
+    #if defined(_WIN32)
     enableANSI();
+    #endif
     std::cout << "\033[2J\033[1;1H" << std::flush;
 }
 inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
