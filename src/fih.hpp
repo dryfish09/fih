@@ -146,6 +146,7 @@ inline std::string ask(std::string_view question) {
     std::string answer;
     if (!std::getline(std::cin, answer)) {
         std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return "";
     }
     return answer;
