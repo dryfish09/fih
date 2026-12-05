@@ -139,14 +139,17 @@ inline void log(logType typ, std::string_view text) {
     std::cerr.flush();
     std::exit(code);
 }
+inline void clearInput() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
 // ask()
 // usage: std::string name = ask("What's ur name");
 inline std::string ask(std::string_view question) {
     std::cout << rang::fg::green << question << rang::style::reset << '\n';
     std::string answer;
     if (!std::getline(std::cin, answer)) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        clearInput();
         return "";
     }
     return answer;
