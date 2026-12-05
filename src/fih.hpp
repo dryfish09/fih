@@ -1,4 +1,4 @@
-// cutils.hpp - simple console utils for command-line app programming
+// fih.hpp - simple console utils for command-line app programming
 // usage: #include "fih.hpp"
 // NOTE: THIS LIB IS IN DEVELOPMENT, you know...
 
