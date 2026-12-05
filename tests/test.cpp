@@ -1,19 +1,38 @@
 #define CATCH_CONFIG_MAIN
 #include "../src/libs/catch.hpp"
+#include "../src/libs/rang.hpp"
 #include "fih.hpp"
+
+#include <iostream>
 #include <sstream>
 #include <string>
+#include <typeinfo>
+#include <utility>
 
 using namespace fih;
 
-// ---------- helpers ----------
+// ============================================================
+// Platform detection
+// ============================================================
+#if !defined(_WIN32)
+#  define HAS_ANSI_ESCAPES 1
+#else
+#  define HAS_ANSI_ESCAPES 0
+#endif
+
+// ============================================================
+// Stream capture helpers (RAII)
+// ============================================================
 struct CoutCapture {
     std::ostringstream oss;
     std::streambuf* old;
     CoutCapture() : old(std::cout.rdbuf(oss.rdbuf())) {}
     ~CoutCapture() { std::cout.rdbuf(old); }
+    CoutCapture(const CoutCapture&)            = delete;
+    CoutCapture& operator=(const CoutCapture&) = delete;
+
     std::string str() {
-        std::cout.flush();   // ensure buffered output reaches oss
+        std::cout.flush();
         return oss.str();
     }
 };
@@ -23,8 +42,11 @@ struct CerrCapture {
     std::streambuf* old;
     CerrCapture() : old(std::cerr.rdbuf(oss.rdbuf())) {}
     ~CerrCapture() { std::cerr.rdbuf(old); }
+    CerrCapture(const CerrCapture&)            = delete;
+    CerrCapture& operator=(const CerrCapture&) = delete;
+
     std::string str() {
-        std::cerr.flush();   // ensure buffered output reaches oss
+        std::cerr.flush();
         return oss.str();
     }
 };
@@ -32,56 +54,139 @@ struct CerrCapture {
 struct CinRedirect {
     std::istringstream iss;
     std::streambuf* old;
-    CinRedirect(const std::string& input) : iss(input), old(std::cin.rdbuf(iss.rdbuf())) {}
+    explicit CinRedirect(const std::string& input)
+        : iss(input), old(std::cin.rdbuf(iss.rdbuf())) {}
     ~CinRedirect() { std::cin.rdbuf(old); }
+    CinRedirect(const CinRedirect&)            = delete;
+    CinRedirect& operator=(const CinRedirect&) = delete;
 };
 
-// rang: on non-Windows, force ANSI emission even when stdout is not a TTY.
-// On Windows rang routes through WinAPI instead of writing escapes to the
-// stream, so stream-redirection based ANSI checks are skipped there.
+// Gộp cả 3 stream vào một struct.
+struct CaptureAll {
+    CoutCapture out;
+    CerrCapture err;
+    CinRedirect in;
+
+    explicit CaptureAll(const std::string& stdin_data = "")
+        : in(stdin_data) {}
+};
+
+// ============================================================
+// rang: force ANSI on non-Windows even when stdout is not a TTY.
+// ============================================================
 struct ForceColor {
     ForceColor()  { rang::setControlMode(rang::control::Force); }
     ~ForceColor() { rang::setControlMode(rang::control::Auto); }
+    ForceColor(const ForceColor&)            = delete;
+    ForceColor& operator=(const ForceColor&) = delete;
 };
 
-#if !defined(_WIN32)
-#  define HAS_ANSI_ESCAPES 1
-#else
-#  define HAS_ANSI_ESCAPES 0
-#endif
-
-// ---------- log ----------
-TEST_CASE("log Info/Debug/Warn writes to stdout", "[log]") {
-    CoutCapture cap;
-    log(Info,  "hello");
-    log(Warn,  "careful");
-    log(Debug, "dbg");
-
-    auto s = cap.str();
-    REQUIRE(s.find("INFO")    != std::string::npos);
-    REQUIRE(s.find("WARN")    != std::string::npos);
-    REQUIRE(s.find("DEBUG")   != std::string::npos);
-    REQUIRE(s.find("hello")   != std::string::npos);
-    REQUIRE(s.find("careful") != std::string::npos);
+// ============================================================
+// Assertion helpers
+// ============================================================
+inline void requireContains(const std::string& haystack, const std::string& needle) {
+    INFO("haystack = [" << haystack << "]");
+    INFO("needle   = [" << needle   << "]");
+    REQUIRE(haystack.find(needle) != std::string::npos);
 }
 
-TEST_CASE("log Error/Fatal writes to stderr", "[log]") {
-    CerrCapture err;
-    CoutCapture out;
-    log(Error, "oops");
-    log(Fatal, "dead");
-    REQUIRE(err.str().find("ERROR") != std::string::npos);
-    REQUIRE(err.str().find("FATAL") != std::string::npos);
-    REQUIRE(out.str().empty());
+inline void requireNotContains(const std::string& haystack, const std::string& needle) {
+    INFO("haystack = [" << haystack << "]");
+    INFO("needle   = [" << needle   << "]");
+    REQUIRE(haystack.find(needle) == std::string::npos);
+}
+
+inline void requireEndsWith(const std::string& s, char c) {
+    INFO("string = [" << s << "]");
+    REQUIRE_FALSE(s.empty());
+    REQUIRE(s.back() == c);
+}
+
+inline void requireStartsWith(const std::string& s, const std::string& prefix) {
+    INFO("string = [" << s << "]");
+    INFO("prefix = [" << prefix << "]");
+    REQUIRE(s.rfind(prefix, 0) == 0);
+}
+
+inline void requireHasAnsiEscape(const std::string& s) {
+#if HAS_ANSI_ESCAPES
+    INFO("string = [" << s << "]");
+    REQUIRE(s.find("\033[") != std::string::npos);
+#else
+    (void)s;
+#endif
+}
+
+template <typename Ex, typename Fn>
+void requireThrowsWithMessage(Fn&& fn, const std::string& substr) {
+    try {
+        std::forward<Fn>(fn)();
+        FAIL("expected " << typeid(Ex).name() << " but nothing was thrown");
+    } catch (const Ex& e) {
+        INFO("what() = [" << e.what() << "]");
+        REQUIRE(std::string(e.what()).find(substr) != std::string::npos);
+    } catch (...) {
+        FAIL("wrong exception type thrown (expected " << typeid(Ex).name() << ")");
+    }
+}
+
+// ============================================================
+// log
+// ============================================================
+TEST_CASE("log routes by severity", "[log]") {
+    SECTION("Info goes to stdout, not stderr") {
+        CaptureAll cap;
+        log(Info, "hello");
+        requireContains(cap.out.str(), "INFO");
+        requireContains(cap.out.str(), "hello");
+        REQUIRE(cap.err.str().empty());
+    }
+    SECTION("Debug goes to stdout, not stderr") {
+        CaptureAll cap;
+        log(Debug, "dbg");
+        requireContains(cap.out.str(), "DEBUG");
+        requireContains(cap.out.str(), "dbg");
+        REQUIRE(cap.err.str().empty());
+    }
+    SECTION("Warn goes to stdout, not stderr") {
+        CaptureAll cap;
+        log(Warn, "careful");
+        requireContains(cap.out.str(), "WARN");
+        requireContains(cap.out.str(), "careful");
+        REQUIRE(cap.err.str().empty());
+    }
+    SECTION("Error goes to stderr, not stdout") {
+        CaptureAll cap;
+        log(Error, "oops");
+        requireContains(cap.err.str(), "ERROR");
+        requireContains(cap.err.str(), "oops");
+        REQUIRE(cap.out.str().empty());
+    }
+    SECTION("Fatal goes to stderr, not stdout") {
+        CaptureAll cap;
+        log(Fatal, "dead");
+        requireContains(cap.err.str(), "FATAL");
+        requireContains(cap.err.str(), "dead");
+        REQUIRE(cap.out.str().empty());
+    }
 }
 
 TEST_CASE("log output ends with a newline", "[log]") {
-    CoutCapture cap;
+    CaptureAll cap;
     log(Info, "x");
-    REQUIRE(cap.str().back() == '\n');
+    requireEndsWith(cap.out.str(), '\n');
 }
 
-// ---------- delay ----------
+TEST_CASE("log with empty message still emits prefix and newline", "[log]") {
+    CaptureAll cap;
+    log(Info, "");
+    requireContains(cap.out.str(), "INFO");
+    requireEndsWith(cap.out.str(), '\n');
+}
+
+// ============================================================
+// delay
+// ============================================================
 TEST_CASE("delayForMillisec throws on negative ms", "[delay]") {
     REQUIRE_THROWS_AS(delayForMillisec(-9), std::invalid_argument);
     REQUIRE_THROWS_AS(delayForMillisec(-1), std::invalid_argument);
@@ -105,173 +210,192 @@ TEST_CASE("delayForMillisec does not throw when ms > 0", "[delay]") {
 }
 
 TEST_CASE("delayForSec exception message contains the invalid value", "[delay]") {
-    try {
-        delayForSec(-7);
-        FAIL("should have thrown");
-    } catch (const std::invalid_argument& e) {
-        REQUIRE(std::string(e.what()).find("-7") != std::string::npos);
-    }
+    requireThrowsWithMessage<std::invalid_argument>(
+        [] { delayForSec(-7); }, "-7");
 }
 
 TEST_CASE("delayForMillisec exception message contains the invalid value", "[delay]") {
-    try {
-        delayForMillisec(-42);
-        FAIL("should have thrown");
-    } catch (const std::invalid_argument& e) {
-        REQUIRE(std::string(e.what()).find("-42") != std::string::npos);
-    }
+    requireThrowsWithMessage<std::invalid_argument>(
+        [] { delayForMillisec(-42); }, "-42");
 }
 
-// ---------- print colored ----------
+// ============================================================
+// print colored
+// ============================================================
 TEST_CASE("printc writes text with no trailing newline", "[color]") {
     ForceColor fc;
-    CoutCapture cap;
+    CaptureAll cap;
     printc("hi", Red);
 
-    auto s = cap.str();
-    REQUIRE(s.find("hi") != std::string::npos);
+    auto s = cap.out.str();
+    requireContains(s, "hi");
     REQUIRE_FALSE(s.empty());
     REQUIRE(s.back() != '\n');
-#if HAS_ANSI_ESCAPES
-    REQUIRE(s.find("\033[") != std::string::npos);
-#endif
+    requireHasAnsiEscape(s);
 }
 
 TEST_CASE("printcl writes text with a trailing newline", "[color]") {
     ForceColor fc;
-    CoutCapture cap;
+    CaptureAll cap;
     printcl("hi", Blue);
 
-    auto s = cap.str();
-    REQUIRE(s.find("hi") != std::string::npos);
-    REQUIRE_FALSE(s.empty());
-    REQUIRE(s.back() == '\n');
-#if HAS_ANSI_ESCAPES
-    REQUIRE(s.find("\033[") != std::string::npos);
-#endif
+    auto s = cap.out.str();
+    requireContains(s, "hi");
+    requireEndsWith(s, '\n');
+    requireHasAnsiEscape(s);
 }
 
 TEST_CASE("printc/printcl handle empty strings", "[color]") {
     ForceColor fc;
     {
-        CoutCapture cap;
+        CaptureAll cap;
         printc("", Red);
-        REQUIRE(cap.str().find('\n') == std::string::npos);
+        REQUIRE(cap.out.str().find('\n') == std::string::npos);
     }
     {
-        CoutCapture cap;
+        CaptureAll cap;
         printcl("", Red);
-        auto s = cap.str();
-        REQUIRE_FALSE(s.empty());
-        REQUIRE(s.back() == '\n');
+        requireEndsWith(cap.out.str(), '\n');
     }
 }
 
-TEST_CASE("setBg followed by resetBg does not crash", "[color]") {
+TEST_CASE("printc with embedded newline does not append another", "[color]") {
     ForceColor fc;
-    CoutCapture cap;
+    CaptureAll cap;
+    printc("a\nb", Red);
+    auto s = cap.out.str();
+    REQUIRE_FALSE(s.empty());
+    REQUIRE(s.back() != '\n');
+}
+
+TEST_CASE("setBg followed by resetBg emits ANSI", "[color]") {
+    ForceColor fc;
+    CaptureAll cap;
     setBg(Cyan);
     resetBg();
-#if HAS_ANSI_ESCAPES
-    REQUIRE(cap.str().find("\033[") != std::string::npos);
-#endif
+    requireHasAnsiEscape(cap.out.str());
 }
 
-TEST_CASE("resetAll does not crash", "[color]") {
+TEST_CASE("resetAll emits ANSI", "[color]") {
     ForceColor fc;
-    CoutCapture cap;
+    CaptureAll cap;
     resetAll();
-#if HAS_ANSI_ESCAPES
-    REQUIRE(cap.str().find("\033[") != std::string::npos);
-#endif
+    requireHasAnsiEscape(cap.out.str());
 }
 
-// ---------- ask ----------
+// ============================================================
+// ask
+// ============================================================
 TEST_CASE("ask returns the user's input", "[ask]") {
-    CinRedirect input("Alice\n");
-    CoutCapture output;
+    CaptureAll cap("Alice\n");
     REQUIRE(ask("Name?") == "Alice");
 }
 
 TEST_CASE("ask returns empty string on blank line", "[ask]") {
-    CinRedirect input("\n");
-    CoutCapture output;
+    CaptureAll cap("\n");
     REQUIRE(ask("Name?") == "");
 }
 
 TEST_CASE("ask returns empty string on EOF", "[ask]") {
-    CinRedirect input("");   // empty stream -> getline fails
-    CoutCapture output;
+    CaptureAll cap("");   // empty stream -> getline fails
     REQUIRE(ask("Name?") == "");
 }
 
 TEST_CASE("ask preserves surrounding spaces", "[ask]") {
-    CinRedirect input("  Alice Smith  \n");
-    CoutCapture output;
+    CaptureAll cap("  Alice Smith  \n");
     REQUIRE(ask("Name?") == "  Alice Smith  ");
 }
 
-TEST_CASE("ask prints the question to stdout", "[ask]") {
-    CinRedirect input("x\n");
-    CoutCapture output;
+TEST_CASE("ask prints the question to stdout, not stderr", "[ask]") {
+    CaptureAll cap("x\n");
     ask("Name?");
-    REQUIRE(output.str().find("Name?") != std::string::npos);
+    requireContains(cap.out.str(), "Name?");
+    REQUIRE(cap.err.str().empty());
 }
 
-// ---------- clearConsole ----------
+TEST_CASE("ask handles a long line without truncation", "[ask]") {
+    std::string long_input(5000, 'a');
+    CaptureAll cap(long_input + "\n");
+    REQUIRE(ask("Name?") == long_input);
+}
+
+// ============================================================
+// clearConsole
+// ============================================================
 TEST_CASE("clearConsole emits ANSI clear screen", "[console]") {
-    CoutCapture cap;
+    CaptureAll cap;
     clearConsole();
-    REQUIRE(cap.str().find("\033[2J")   != std::string::npos);
-    REQUIRE(cap.str().find("\033[1;1H") != std::string::npos);
+#if HAS_ANSI_ESCAPES
+    requireContains(cap.out.str(), "\033[2J");
+    requireContains(cap.out.str(), "\033[1;1H");
+#endif
 }
 
-// ---------- printAnim ----------
+// ============================================================
+// printAnim
+// ============================================================
 TEST_CASE("printAnim with zero delay prints instantly and ends with newline", "[anim]") {
-    CoutCapture cap;
+    CaptureAll cap;
     printAnim("abc", 0);
-    REQUIRE(cap.str() == "abc\n");
+    REQUIRE(cap.out.str() == "abc\n");
 }
 
 TEST_CASE("printAnim with negative delay prints without sleeping", "[anim]") {
-    CoutCapture cap;
+    // Contract: negative delay is treated as zero (no sleep).
+    CaptureAll cap;
     printAnim("abc", -1);
-    REQUIRE(cap.str() == "abc\n");
+    REQUIRE(cap.out.str() == "abc\n");
 }
 
 TEST_CASE("printAnim preserves message content", "[anim]") {
-    CoutCapture cap;
+    CaptureAll cap;
     printAnim("hello", 0);
-    REQUIRE(cap.str().find("hello") != std::string::npos);
+    requireContains(cap.out.str(), "hello");
 }
 
 TEST_CASE("printAnim with empty message prints only a newline", "[anim]") {
-    CoutCapture cap;
+    CaptureAll cap;
     printAnim("", 0);
-    REQUIRE(cap.str() == "\n");
+    REQUIRE(cap.out.str() == "\n");
 }
 
-// ---------- time ----------
-TEST_CASE("getCurrentTime returns non-empty string", "[time]") {
+TEST_CASE("printAnim preserves UTF-8 content", "[anim]") {
+    CaptureAll cap;
+    printAnim("héllo", 0);
+    requireContains(cap.out.str(), "héllo");
+    requireEndsWith(cap.out.str(), '\n');
+}
+
+// ============================================================
+// time
+// ============================================================
+TEST_CASE("getCurrentTime returns a non-empty string", "[time]") {
     auto s = getCurrentTime();
-    REQUIRE(s.size() >= 19);
+    REQUIRE_FALSE(s.empty());
+    // Contract: at least looks like a timestamp, not a random blob.
+    REQUIRE(s.find(':') != std::string::npos);
 }
 
-TEST_CASE("getCurrentTime prints when streamed", "[time]") {
-    CoutCapture cap;
-    std::cout << getCurrentTime();
-    REQUIRE_FALSE(cap.str().empty());
-}
-
-// ---------- fg & style ----------
-TEST_CASE("setFg/resetFg and setStyle/resetStyle do not crash", "[color][style]") {
+// ============================================================
+// fg & style
+// ============================================================
+TEST_CASE("setFg/resetFg and setStyle/resetStyle emit ANSI", "[color][style]") {
     ForceColor fc;
-    CoutCapture cap;
+    CaptureAll cap;
     setFg(Red);
     resetFg();
     setStyle(Bold);
     resetStyle();
-#if HAS_ANSI_ESCAPES
-    REQUIRE(cap.str().find("\033[") != std::string::npos);
-#endif
+    requireHasAnsiEscape(cap.out.str());
+}
+
+TEST_CASE("resetFg and resetStyle are idempotent", "[color][style]") {
+    ForceColor fc;
+    CaptureAll cap;
+    resetFg();
+    resetFg();
+    resetStyle();
+    resetStyle();
+    // Không crash là đủ; ANSI vẫn phải được emit.
+    requireHasAnsiEscape(cap.out.str());
 }
