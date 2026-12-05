@@ -62,7 +62,7 @@ fih::printc("msg", fih::Blue);
 >
 > If your cleanup relies on local destructors (RAII), prefer returning from `main()` instead of calling `quit()`.
 
-**For more examples, view [CUtils's code examples](./examples/)**
+**For more examples, view [CUtils's code examples](./docs/)**
 
 > [!CAUTION]
 > `fih::setStyle(Style style)` may not work correctly on old devices. For more details, view [rang library's original repository](https://github.com/agauniyal/rang)
