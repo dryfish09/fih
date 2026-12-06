@@ -19,7 +19,6 @@
 #include <cstring>
 #include <ios>
 #include <limits>
-// windows.h stuff, win10 suck
 #if defined(_WIN32)
   #ifndef NOMINMAX
     #define NOMINMAX
@@ -147,7 +146,7 @@ inline void clearInput() {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 // ask()
-// usage: std::string name = ask("What's ur name");
+// usage: std::string name = ask("What's your name");
 inline std::string ask(std::string_view question) {
     std::cout << rang::fg::green << question << rang::style::reset << '\n';
     std::string answer;
@@ -251,18 +250,18 @@ inline void enableANSI() {
 #endif
 inline void clearConsole() {
     #if defined(_WIN32)
-    enableANSI();
+        enableANSI();
     #endif
     std::cout << "\033[2J\033[1;1H" << std::flush;
 }
 inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
     std::time_t now = std::time(nullptr);
     std::tm tm_buf{};
-#if defined(_WIN32)
-    localtime_s(&tm_buf, &now);
-#else
-    localtime_r(&now, &tm_buf);
-#endif
+    #if defined(_WIN32)
+        localtime_s(&tm_buf, &now);
+    #else
+        localtime_r(&now, &tm_buf);
+    #endif
     char buf[64];
     if (std::strftime(buf, sizeof(buf), fmt, &tm_buf) == 0) {
         return "";
