@@ -21,7 +21,7 @@ A **simple, easy-to-use** console utilities library for command-line application
 
 ### Option A — Manual copy (no CMake required)
 
-- [ ] Clone the repository
+- Clone the repository
   ```bash
   # SSH
   git clone git@github.com:dryfish09/fih.git
@@ -29,17 +29,17 @@ A **simple, easy-to-use** console utilities library for command-line application
   # or HTTPS
   git clone https://github.com/dryfish09/fih.git
   ```
-- [ ] Copy the source into your project
+- Copy the source into your project
   ```bash
   cd fih/src && cp -r * /path/to/your/project
   ```
-- [ ] Start coding 🎉
+- Start coding 🎉
 
 ### Option B — CMake + `FetchContent` (recommended)
 
 `fih` is a CMake-friendly **header-only (INTERFACE) library**. It exposes the namespaced target `fih::fih`, so you can pull it in with `FetchContent` without touching your system.
 
-- [ ] Add the following to your `CMakeLists.txt`:
+- Add the following to your `CMakeLists.txt`:
 
   ```cmake
   cmake_minimum_required(VERSION 3.16)
@@ -52,7 +52,7 @@ A **simple, easy-to-use** console utilities library for command-line application
 
   FetchContent_Declare(fih
       GIT_REPOSITORY https://github.com/dryfish09/fih.git
-      GIT_TAG        v1.0.0        # pin to a tag/commit — don't track main
+      GIT_TAG        v3.2.0        # pin to a tag/commit — don't track main
       GIT_SHALLOW    TRUE
   )
   FetchContent_MakeAvailable(fih)
@@ -61,23 +61,23 @@ A **simple, easy-to-use** console utilities library for command-line application
   target_link_libraries(my_app PRIVATE fih::fih)
   ```
 
-- [ ] Include the header as usual:
+- Include the header as usual:
 
   ```cpp
   #include "fih.hpp"
   ```
 
-- [ ] (Optional) Fetch a tarball instead of cloning:
+- (Optional) Fetch a tarball instead of cloning:
 
   ```cmake
   FetchContent_Declare(fih
-      URL      https://github.com/dryfish09/fih/archive/refs/tags/v1.0.0.tar.gz
+      URL      https://github.com/dryfish09/fih/archive/refs/tags/v3.2.0.tar.gz
       URL_HASH SHA256=<sha256>
   )
   FetchContent_MakeAvailable(fih)
   ```
 
-- [ ] (Optional) Use the "find_package first, fallback to fetch" pattern:
+- (Optional) Use the "find_package first, fallback to fetch" pattern:
 
   ```cmake
   find_package(fih 1.0 QUIET)
@@ -85,7 +85,7 @@ A **simple, easy-to-use** console utilities library for command-line application
       include(FetchContent)
       FetchContent_Declare(fih
           GIT_REPOSITORY https://github.com/dryfish09/fih.git
-          GIT_TAG        v1.0.0
+          GIT_TAG        v3.2.0
       )
       FetchContent_MakeAvailable(fih)
   endif()
