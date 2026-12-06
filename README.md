@@ -80,7 +80,7 @@ A **simple, easy-to-use** console utilities library for command-line application
 - (Optional) Use the "find_package first, fallback to fetch" pattern:
 
   ```cmake
-  find_package(fih 1.0 QUIET)
+  find_package(fih QUIET)
   if (NOT fih_FOUND)
       include(FetchContent)
       FetchContent_Declare(fih
