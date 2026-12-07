@@ -118,17 +118,17 @@ inline void _setFg(color col) {
 inline void log(logType typ, std::string_view text) {
     const char* type = _enumToString(typ);
     if (typ == Info) {
-        std::cout << rang::fg::cyan << "[" << type << ": " << text << "]"<< rang::fg::reset << '\n';
+        std::cout << rang::fg::cyan << "[" << type << "]: " << text << rang::fg::reset << '\n';
     
     }
     else if (typ == Error || typ == Fatal) {
-        std::cerr << rang::fg::red << "[" << type << ": " << text << "]"<< rang::fg::reset << '\n';
+        std::cerr << rang::fg::red << "[" << type << "]: " << text << rang::fg::reset << '\n';
     }
     else if (typ == Warn) {
-        std::cout << rang::fg::yellow << "[" << type << ": " << text << "]"<< rang::fg::reset << '\n';
+        std::cout << rang::fg::yellow << "[" << type << "]: " << text << rang::fg::reset << '\n';
     }
     else {
-        std::cout << rang::fg::gray << "[" << type << ": " << text << "]"<< rang::fg::reset << '\n';
+        std::cout << rang::fg::gray << "[" << type << "]: " << text << rang::fg::reset << '\n';
     }
 }
 /*
