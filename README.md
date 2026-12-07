@@ -52,7 +52,7 @@ A **simple, easy-to-use** console utilities library for command-line application
 
   FetchContent_Declare(fih
       GIT_REPOSITORY https://github.com/dryfish09/fih.git
-      GIT_TAG        v3.2.0        # pin to a tag/commit — don't track main
+      GIT_TAG        v3.2.1        # pin to a tag/commit — don't track main
       GIT_SHALLOW    TRUE
   )
   FetchContent_MakeAvailable(fih)
@@ -71,7 +71,7 @@ A **simple, easy-to-use** console utilities library for command-line application
 
   ```cmake
   FetchContent_Declare(fih
-      URL      https://github.com/dryfish09/fih/archive/refs/tags/v3.2.0.tar.gz
+      URL      https://github.com/dryfish09/fih/archive/refs/tags/v3.2.1.tar.gz
       URL_HASH SHA256=<sha256>
   )
   FetchContent_MakeAvailable(fih)
@@ -85,7 +85,7 @@ A **simple, easy-to-use** console utilities library for command-line application
       include(FetchContent)
       FetchContent_Declare(fih
           GIT_REPOSITORY https://github.com/dryfish09/fih.git
-          GIT_TAG        v3.2.0
+          GIT_TAG        v3.2.1
       )
       FetchContent_MakeAvailable(fih)
   endif()
