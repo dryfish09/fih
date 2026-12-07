@@ -179,7 +179,7 @@ std::string name = fih::ask("What's your name?");
 
 ### `clearInput`
 ```cpp
-void clearInput
+void clearInput();
 ```
 
 Reset all input stuff (cache, etc.) by calling `cin.ignore` and `cin.clear`
