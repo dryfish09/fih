@@ -1,7 +1,7 @@
 #define CATCH_CONFIG_MAIN
 #include "../src/libs/catch.hpp"
 #include "../src/libs/rang.hpp"
-#include "fih.hpp"
+#include "../src/fih.hpp"
 
 #include <iostream>
 #include <sstream>
