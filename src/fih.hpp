@@ -207,6 +207,7 @@ inline void setFg(color col) {
 }
 inline void resetAll() {
     std::cout << rang::bg::reset << rang::fg::reset << rang::style::reset;
+    std::cerr << rang::bg::reset << rang::fg::reset << rang::style::reset;
 }
 /*
     delayFor* (millisec & sec)
