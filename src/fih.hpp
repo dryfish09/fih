@@ -137,6 +137,7 @@ inline void log(logType typ, std::string_view text) {
     [[noreturn]] helps us prevent warnings, logic bugs, etc.
 */
 [[noreturn]] inline void quit(int code) {
+    std::cout << rang::fg::reset << rang::style::reset << rang::bg::reset;
     std::cout.flush();
     std::cerr.flush();
     std::exit(code);
@@ -253,6 +254,13 @@ inline void clearConsole() {
         enableANSI();
     #endif
     std::cout << "\033[2J\033[1;1H" << std::flush;
+}
+[[noreturn]] inline void abort() {
+    std::cerr << rang::fg::red << "Aborted.\n";
+    resetAll();
+    std::cout.flush();
+    std::cerr.flush();
+    std::abort();
 }
 inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
     std::time_t now = std::time(nullptr);
