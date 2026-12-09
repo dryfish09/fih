@@ -149,7 +149,7 @@ inline void clearInput() {
 // ask()
 // usage: std::string name = ask("What's your name");
 inline std::string ask(std::string_view question) {
-    std::cout << rang::fg::green << question << rang::fg::reset << '\n';
+    std::cout << rang::fg::green << question << rang::fg::reset;
     std::string answer;
     if (!std::getline(std::cin, answer)) {
         clearInput();
