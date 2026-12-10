@@ -320,5 +320,11 @@ inline void setStyle(style s) {
 inline void resetStyle() {
     std::cout << rang::style::reset;
 }
+inline void waitForEnter(std::string_view prompt) {
+    std::cout << rang::style::dim << prompt << rang::style::reset;
+    clearInput();
+    std::cin.get();
+}
+
 } // namespace fih
 #endif // FIH_HPP_INCLUDED

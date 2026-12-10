@@ -21,6 +21,7 @@
   * [`quit`](#quit)
 * [Input](#input)
   * [`ask`](#ask)
+  * [`waitForEnter`](#waitForEnter]
   * [`clearInput`](#clearInput)
 * [Color Output](#color-output)
   * [`printc`](#printc)
@@ -175,6 +176,19 @@ Prints `question` (green) and reads one line from `stdin`.
 
 ```cpp
 std::string name = fih::ask("What's your name?");
+```
+
+### `waitForEnter`
+```cpp
+void waitForEnter(std::string_view prompt);
+```
+
+Waits for enter or something else.
+* Call `std::cin.get` — only gets one character (include Enter)
+
+**Example:**
+```cpp
+fih::waitForEnter("Press any key to continue...");
 ```
 
 ### `clearInput`
