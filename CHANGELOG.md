@@ -1,4 +1,4 @@
-## [UNRELEASED] Fih Library v3.3.0
+## [UNRELEASED] Fih Library v3.4.0
 Release[d] on ?????/??/?????
 ### What's changed
 - Some improvement about code format
