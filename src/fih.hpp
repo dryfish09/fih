@@ -1,8 +1,8 @@
-// fih.hpp - simple console utils for command-line app programming
-// usage: #include "fih.hpp"
-// NOTE: THIS LIB IS IN DEVELOPMENT, you know...
-
-// Pure C++ with 3rd party library included, 100% portable
+/*
+ * Copyright (C) 2026 Dr. YFish
+ * This file under MIT license, feel free to copy, modify
+ * NOTE: If you find this code very messy, difficult to read, or disjointed, I'm sorry, I can't help you; that's all I can do.
+*/
 #ifndef FIH_HPP_INCLUDED
 #define FIH_HPP_INCLUDED
 // for colorful terminal stuff
@@ -19,6 +19,7 @@
 #include <cstring>
 #include <ios>
 #include <limits>
+// windows.h macros
 #if defined(_WIN32)
   #ifndef NOMINMAX
     #define NOMINMAX
@@ -31,9 +32,9 @@
   #endif
   #include <windows.h>
 #endif
-// namespace to prevent conflict with your code 
+// namespace to prevent conflict with other code 
 namespace fih {
-// log type enum
+// some important stuff
 enum logType {
     Info,
     Debug,
@@ -52,6 +53,7 @@ enum color {
     Magenta,
     Black
 };
+// style
 enum style {
     Bold,
     Dim,
@@ -63,7 +65,7 @@ enum style {
     Conceal,
     Crossed
 };
-// note: Do not call function that has '_' prefix
+// note: Do not call function that has '_' prefix because it's my own convention
 inline const char* _enumToString(logType type) {
     switch(type) {
         case Info:
@@ -158,11 +160,12 @@ inline std::string ask(std::string_view question) {
     }
     return answer;
 }
+// print colorful
 inline void printc(std::string_view msg, color col) {
     _setFg(col);
     std::cout << msg << rang::fg::reset;
 }
-// print colorful (printc)
+// print colorful line, it calls printc and adds newline
 // usage: printc("text", Red);
 inline void printcl(std::string_view msg, color col) {
     printc(msg, col);
@@ -264,6 +267,8 @@ inline void clearConsole() {
     std::cerr.flush();
     std::abort();
 }
+// getCurrentTime like its name, it gets current time, default format is 2026-12-09 12:45:05 (maybe idk)
+// you can custom that by call it like this: fih::getCurrentTime("%Y-%m-%d %H:%M");
 inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
     std::time_t now = std::time(nullptr);
     std::tm tm_buf{};
