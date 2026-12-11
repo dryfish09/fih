@@ -4,8 +4,7 @@ Release[d] on ?????/??/?????
 - Some improvement about code format
 - Added code comment
 - Added configurable `FIH_VERSION_COMPATIBILITY`, default `SameMinorVersion` (CMake)
+- Added `waitForEnter()` function
 ### Todo
-- Add `waitForEnter()` function
-- Integrate `getCurrentTime()` function into `log()` function
-- That's it!
+- Integrate `getCurrentTime()` function into `log()` function with option to turn on/off
 
