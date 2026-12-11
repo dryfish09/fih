@@ -21,7 +21,7 @@
   * [`quit`](#quit)
 * [Input](#input)
   * [`ask`](#ask)
-  * [`waitForEnter`](#waitForEnter]
+  * [`waitForEnter`][#waitForEnter]
   * [`clearInput`](#clearInput)
 * [Color Output](#color-output)
   * [`printc`](#printc)
