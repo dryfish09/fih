@@ -321,7 +321,7 @@ inline void resetStyle() {
     std::cout << rang::style::reset;
 }
 inline void waitForEnter(std::string_view prompt) {
-    std::cout << rang::style::dim << prompt << rang::style::reset;
+    std::cout << rang::style::dim << prompt << rang::style::reset << std::flush;
     clearInput();
     std::cin.get();
 }
