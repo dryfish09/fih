@@ -1,4 +1,4 @@
-## [UNRELEASED] Fih Library v3.4.0
+## Fih Library v3.4.0
 Released on 18/12/2026
 ### What's changed
 - Some improvement about code format
