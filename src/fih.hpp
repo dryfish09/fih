@@ -32,7 +32,7 @@
   #endif
   #include <windows.h>
 #endif
-// namespace to prevent conflict with other code 
+// namespace to prevent conflict with other code
 namespace fih {
 // some important stuff
 enum logType {
@@ -82,6 +82,22 @@ inline const char* _enumToString(logType type) {
         return "UNKNOWN";
     }
 }
+// getCurrentTime like its name, it gets current time, default format is 2026-12-09 12:45:05 (maybe idk)
+// you can custom that by call it like this: fih::getCurrentTime("%Y-%m-%d %H:%M");
+inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
+    std::time_t now = std::time(nullptr);
+    std::tm tm_buf{};
+    #if defined(_WIN32)
+        localtime_s(&tm_buf, &now);
+    #else
+        localtime_r(&now, &tm_buf);
+    #endif
+    char buf[64];
+    if (std::strftime(buf, sizeof(buf), fmt, &tm_buf) == 0) {
+        return "";
+    }
+    return buf;
+}
 inline void _setFg(color col) {
     switch (col) {
         case Red:
@@ -110,8 +126,8 @@ inline void _setFg(color col) {
         break;
     }
 }
-        
-/* 
+
+/*
     log(type, string text);
     example:
     - log(Info, "Initializing");
@@ -119,18 +135,25 @@ inline void _setFg(color col) {
 */
 inline void log(logType typ, std::string_view text) {
     const char* type = _enumToString(typ);
+
+    #ifdef FIH_ENABLE_TIMESTAMP
+        std::string ts = "[" + getCurrentTime() + "] ";
+    #else
+        std::string ts;
+    #endif
+
     if (typ == Info) {
-        std::cout << rang::fg::cyan << "[" << type << "]: " << text << rang::fg::reset << '\n';
-    
+        std::cout << rang::fg::cyan << ts << "[" << type << "]: " << text << rang::fg::reset << '\n';
+
     }
     else if (typ == Error || typ == Fatal) {
-        std::cerr << rang::fg::red << "[" << type << "]: " << text << rang::fg::reset << '\n';
+        std::cerr << rang::fg::red << ts << "[" << type << "]: " << text << rang::fg::reset << '\n';
     }
     else if (typ == Warn) {
-        std::cout << rang::fg::yellow << "[" << type << "]: " << text << rang::fg::reset << '\n';
+        std::cout << rang::fg::yellow << ts << "[" << type << "]: " << text << rang::fg::reset << '\n';
     }
     else {
-        std::cout << rang::fg::gray << "[" << type << "]: " << text << rang::fg::reset << '\n';
+        std::cout << rang::fg::gray << ts << "[" << type << "]: " << text << rang::fg::reset << '\n';
     }
 }
 /*
@@ -266,22 +289,6 @@ inline void clearConsole() {
     std::cout.flush();
     std::cerr.flush();
     std::abort();
-}
-// getCurrentTime like its name, it gets current time, default format is 2026-12-09 12:45:05 (maybe idk)
-// you can custom that by call it like this: fih::getCurrentTime("%Y-%m-%d %H:%M");
-inline std::string getCurrentTime(const char* fmt = "%Y-%m-%d %H:%M:%S") {
-    std::time_t now = std::time(nullptr);
-    std::tm tm_buf{};
-    #if defined(_WIN32)
-        localtime_s(&tm_buf, &now);
-    #else
-        localtime_r(&now, &tm_buf);
-    #endif
-    char buf[64];
-    if (std::strftime(buf, sizeof(buf), fmt, &tm_buf) == 0) {
-        return "";
-    }
-    return buf;
 }
 inline void resetFg() {
     std::cout << rang::fg::reset;

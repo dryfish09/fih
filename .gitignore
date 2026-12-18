@@ -68,3 +68,6 @@ Testing/
 .cache/
 # my local stuff
 commit
+*.bak
+*.bak*
+*.sh

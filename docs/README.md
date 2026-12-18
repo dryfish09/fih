@@ -17,6 +17,7 @@
   * [`style`](#style)
 * [Logging](#logging)
   * [`log`](#log)
+  * [`FIH_ENABLE_TIMESTAMP`](#fih_enable_timestamp)
 * [Program Control](#program-control)
   * [`quit`](#quit)
 * [Input](#input)
@@ -128,13 +129,43 @@ Prints a formatted log message: `[TYPE: text]`.
 * `Info`, `Debug`, `Warn` → `stdout`
 * `Error`, `Fatal` → `stderr`
 
+If [`FIH_ENABLE_TIMESTAMP`](#fih_enable_timestamp) is defined **before** including `fih.hpp`, a timestamp prefix is prepended: `[YYYY-MM-DD HH:MM:SS] [TYPE]: text`.
+
 **Example:**
 
 ```cpp
 fih::log(fih::Info, "Initializing");
 fih::log(fih::Warn, "Additional deps not found");
 fih::log(fih::Error, "Failed to open file");
+
+// With FIH_ENABLE_TIMESTAMP defined:
+// [2026-12-18 14:30:05] [INFO]: Initializing
 ```
+
+---
+
+### `FIH_ENABLE_TIMESTAMP`
+
+Compile-time macro that enables timestamp prefixes in [`log`](#log) output.
+
+**Definition:** Must be defined **before** `#include "fih.hpp"` — the check is done at compile time inside `log()`.
+
+```cpp
+#define FIH_ENABLE_TIMESTAMP
+#include "fih.hpp"
+
+fih::log(fih::Info, "Hello");
+// → [2026-12-18 14:30:05] [INFO]: Hello
+```
+
+If **not** defined, `log()` behaves as before (no timestamp).
+
+**Notes:**
+
+* Uses [`getCurrentTime`](#getcurrenttime) with its default format (`"%Y-%m-%d %H:%M:%S"`).
+* Timestamp string is built per-call (small overhead). Timestamp is **not** cached between calls.
+* Timestamp is printed in the same color as the log line (cyan/yellow/gray/red), not separately styled.
+* The `Debug` level currently falls into the `else` branch (gray) and also receives the timestamp.
 
 ---
 
